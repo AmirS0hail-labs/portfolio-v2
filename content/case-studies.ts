@@ -91,23 +91,17 @@ export const caseStudies: CaseStudy[] = [
     ],
     visuals: [
       {
-        kind: "image",
-        src: "/work/gsc-dashboard.png",
-        caption: "Admin dashboard — submission history",
-        sensitivity: "internal",
-        note: "Internal admin dashboard for property status and recent submissions.",
-        aspect: "wide",
-      },
-      {
-        kind: "image",
-        src: "/work/gsc-slack.png",
-        caption: "Slack bot workflow",
-        sensitivity: "internal",
-        note: "Slack-first submit and queue confirmation.",
-        aspect: "wide",
+        kind: "video",
+        src: "/work/gsc-demo.mp4",
+        caption:
+          "Personal copy — Slack request, thread, admin, and history.",
+        sensitivity: "public",
+        note: "A personal copy on my own site at https://gscautomation.vercel.app. Two URLs were submitted. A later check reported them notified, not indexed. Sign-in to the admin is my Google account.",
+        aspect: "video",
       },
     ],
     accent: "rose",
+    href: "https://gscautomation.vercel.app",
   },
   {
     slug: "reconciliation-tool",

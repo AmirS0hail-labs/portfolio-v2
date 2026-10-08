@@ -37,6 +37,9 @@ export function CaseStudyDetail({
   prev?: NavLink;
   next?: NavLink;
 }) {
+  const videos = caseStudy.visuals.filter((visual) => visual.kind === "video");
+  const stills = caseStudy.visuals.filter((visual) => visual.kind !== "video");
+
   return (
     <article className="mx-auto w-full max-w-6xl px-3 pt-28 pb-24 sm:px-4 sm:pt-32 lg:px-5">
       <Link
@@ -121,24 +124,36 @@ export function CaseStudyDetail({
         <Reveal>
           <section className="flex flex-col gap-5">
             <DetailHeading index="03">A look at it</DetailHeading>
-            <div
-              className={cn(
-                "grid items-stretch gap-4",
-                caseStudy.visuals.length === 1 && "max-w-3xl",
-                caseStudy.visuals.length === 2 && "sm:grid-cols-2",
-                caseStudy.visuals.length >= 3 &&
-                  "sm:grid-cols-2 lg:grid-cols-3",
-              )}
-            >
-              {caseStudy.visuals.map((visual, index) => (
-                <MediaPlaceholder
-                  key={visual.caption}
-                  visual={visual}
-                  priority={index === 0}
-                  className="aspect-[16/10] h-full w-full"
-                />
-              ))}
-            </div>
+            {videos.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                {videos.map((visual) => (
+                  <MediaPlaceholder
+                    key={visual.caption}
+                    visual={visual}
+                    className="w-full"
+                  />
+                ))}
+              </div>
+            ) : null}
+            {stills.length > 0 ? (
+              <div
+                className={cn(
+                  "grid items-stretch gap-4",
+                  stills.length === 1 && "max-w-3xl",
+                  stills.length === 2 && "sm:grid-cols-2",
+                  stills.length >= 3 && "sm:grid-cols-2 lg:grid-cols-3",
+                )}
+              >
+                {stills.map((visual, index) => (
+                  <MediaPlaceholder
+                    key={visual.caption}
+                    visual={visual}
+                    priority={index === 0}
+                    className="aspect-[16/10] h-full w-full"
+                  />
+                ))}
+              </div>
+            ) : null}
           </section>
         </Reveal>
 

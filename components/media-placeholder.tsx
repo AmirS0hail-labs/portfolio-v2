@@ -65,6 +65,35 @@ const kindIcon: Record<
   embed: MonitorPlay,
 };
 
+function NoteText({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s)]+)/g);
+
+  return (
+    <p className="text-sm leading-relaxed text-muted-foreground">
+      {parts.map((part, index) => {
+        if (!/^https?:\/\//.test(part)) return part;
+
+        const href = part.replace(/[.,;:!?]+$/, "");
+        const trailing = part.slice(href.length);
+
+        return (
+          <React.Fragment key={`${href}-${index}`}>
+            <Link
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-sage underline-offset-2 transition-colors duration-[var(--duration-hover)] ease-canvas hover:text-foreground hover:underline"
+            >
+              {href}
+            </Link>
+            {trailing}
+          </React.Fragment>
+        );
+      })}
+    </p>
+  );
+}
+
 export function MediaPlaceholder({
   visual,
   className,
@@ -79,6 +108,30 @@ export function MediaPlaceholder({
   const KindIcon = kindIcon[visual.kind];
   const SensitivityIcon = sensitivity.Icon;
 
+  // Walkthroughs stay full width, with the caption and note under the player.
+  if (visual.src && visual.kind === "video") {
+    return (
+      <figure className={cn("flex w-full flex-col gap-3", className)}>
+        <div className="surface-panel overflow-hidden rounded-xl ring-1 ring-border/50">
+          <video
+            className="block h-auto w-full"
+            src={visual.src}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={visual.caption}
+          />
+        </div>
+        <figcaption className="flex max-w-3xl flex-col gap-1.5">
+          <span className="text-sm font-medium text-foreground/90">
+            {visual.caption}
+          </span>
+          {visual.note ? <NoteText text={visual.note} /> : null}
+        </figcaption>
+      </figure>
+    );
+  }
+
   // When a real (already-safe) asset is provided, render it instead of the placeholder.
   if (visual.src) {
     const trigger = (
@@ -89,37 +142,20 @@ export function MediaPlaceholder({
           className,
         )}
       >
-        {visual.kind === "video" ? (
-          <video
-            className="size-full object-cover"
-            src={visual.src}
-            controls
-            playsInline
-            preload="metadata"
-            aria-label={visual.caption}
-          />
-        ) : (
-          <>
-            <Image
-              src={visual.src}
-              alt={visual.caption}
-              fill
-              priority={priority}
-              quality={90}
-              sizes="(min-width: 768px) 45vw, 100vw"
-              className="object-contain"
-            />
-            <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10 flex items-center justify-center">
-              <ZoomIn className="size-8 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 drop-shadow-md" />
-            </div>
-          </>
-        )}
+        <Image
+          src={visual.src}
+          alt={visual.caption}
+          fill
+          priority={priority}
+          quality={90}
+          sizes="(min-width: 768px) 45vw, 100vw"
+          className="object-contain"
+        />
+        <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10 flex items-center justify-center">
+          <ZoomIn className="size-8 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 drop-shadow-md" />
+        </div>
       </figure>
     );
-
-    if (visual.kind === "video") {
-      return trigger; // video controls are native
-    }
 
     return (
       <Dialog.Root>
